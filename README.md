@@ -1,136 +1,138 @@
 <div align="center">
 
-<img src="https://capsule-render.vercel.app/api?type=rect&height=150&color=0:000000,50:0d0221,100:000000&text=HACKSCAN&fontSize=56&fontColor=00F5D4&desc=AI%20%EA%B2%8C%EC%9E%84%20%ED%95%B5%20%EA%B0%90%EC%A7%80%20%C2%B7%2011%EC%A2%85%20%C2%B7%2013%EB%9D%BC%EC%9A%B4%EB%93%9C%20%EC%95%99%EC%83%81%EB%B8%94&descAlignY=73&descSize=15&stroke=9B5DE5&strokeWidth=1" alt="HACKSCAN" width="100%" />
+<p><b>English</b> · <a href="README.ko.md">한국어</a> · <a href="README.ja.md">日本語</a> · <a href="README.zh.md">中文</a></p>
+
+<img src="https://capsule-render.vercel.app/api?type=rect&height=150&color=0:000000,50:0d0221,100:000000&text=HACKSCAN&fontSize=56&fontColor=00F5D4&desc=AI%20game%20cheat%20detection%20%C2%B7%2011%20types%20%C2%B7%2013-round%20ensemble&descAlignY=73&descSize=15&stroke=9B5DE5&strokeWidth=1" alt="HACKSCAN" width="100%" />
 
 # 🔍 HackScan
 
-**영상 하나만 올리면, AI가 11가지 핵 유형을 분석해 의심 장면을 타임스탬프로 짚어줍니다.**
+**Upload one clip and AI analyses 11 kinds of cheats, pointing at the suspicious moments by timestamp.**
 
-<a href="https://bigad2007.github.io/HackScan/"><img src="https://img.shields.io/badge/바로_사용하기-00F5D4?style=for-the-badge&logo=googlechrome&logoColor=000000" alt="Live demo" /></a>
+<a href="https://bigad2007.github.io/HackScan/"><img src="https://img.shields.io/badge/OPEN_THE_APP-00F5D4?style=for-the-badge&logo=googlechrome&logoColor=000000" alt="Live demo" /></a>
 <img src="https://img.shields.io/badge/HTML-9B5DE5?style=for-the-badge&logo=html5&logoColor=000000" alt="HTML" />
 <img src="https://img.shields.io/badge/Groq_LLM-00F5D4?style=for-the-badge&logo=meta&logoColor=000000" alt="Groq" />
-<img src="https://img.shields.io/badge/Phase-3단계_13라운드-9B5DE5?style=for-the-badge&labelColor=000000" alt="13 rounds" />
+<img src="https://img.shields.io/badge/Rounds-13_in_3_stages-9B5DE5?style=for-the-badge&labelColor=000000" alt="13 rounds" />
 
 </div>
 
 ---
 
-## ✨ 핵심 기능
+## ✨ What it does
 
-| 기능 | 설명 |
+| Feature | Detail |
 |---|---|
-| 🎮 6개 게임 지원 | 발로란트 · 배틀그라운드 · 오버워치 2 · 리그 오브 레전드 · 에이펙스 레전드 · CS2 |
-| 🎯 11가지 핵 유형 | 에임봇 · 월핵 · 트리거 · 노리코일 · 스크립트 · 스피드핵 · 스핀봇 · 레이더 · 래피드파이어 · 안티봇 · 루팅봇 |
-| 🧠 3단계 앙상블 | 유형별 1차 분석 → 교차 검증 2차 → 최종 판정 2회, **총 13라운드** |
-| 🖼️ 실제 프레임 분석 | 영상에서 6장을 캡처해 이미지 그대로 모델에 전달 |
-| ⏱️ 타임스탬프 리포트 | 의심 장면을 `0:00` 형식으로 표시하고, 클릭하면 그 지점으로 이동 |
-| 🔒 키는 브라우저에만 | Groq API 키는 브라우저에서 Groq로만 전송되며 어떤 서버에도 저장되지 않습니다 |
-| 🎚️ 민감도 · 깊이 조절 | 확률 40% / 60% / 75% 기준 선택, 분석 깊이 shallow / deep |
+| 🎮 Six games | VALORANT · PUBG · Overwatch 2 · League of Legends · Apex Legends · CS2 |
+| 🎯 Eleven cheat types | Aimbot · wallhack · triggerbot · no-recoil · script · speedhack · spinbot · radar · rapid fire · anti-bot · looting bot |
+| 🧠 Three-stage ensemble | Per-type first pass → cross-examination second pass → two final verdicts, **13 rounds in total** |
+| 🖼️ Real frame analysis | Captures six frames from the video and sends the images themselves to the model |
+| ⏱️ Timestamped report | Suspicious moments shown as `0:00`; clicking one seeks there |
+| 🔒 Key stays in the browser | The Groq API key goes only from the browser to Groq; no server stores it |
+| 🎚️ Sensitivity and depth | Probability thresholds of 40% / 60% / 75%, analysis depth shallow / deep |
 
 ---
 
-## 🧠 작동 원리
+## 🧠 How it works
 
-서버가 없는 **단일 HTML 파일**입니다. 영상은 업로드되지 않고, 브라우저가 프레임만 뽑아 Groq API로 보냅니다.
+It is a **single HTML file with no server**. The video is never uploaded; the browser extracts frames and sends only those to the Groq API.
 
 ```mermaid
 flowchart TD
-    A["영상 파일 선택 (mp4/webm)"] --> B["video 엘리먼트로 로드<br/>재생 없이 seek 만 사용"]
-    B --> C["captureFrames: 6장<br/>640x360 JPEG"]
-    C --> D["장면 유형 분류<br/>로비 / 게임 / 컷신"]
-    D --> E{"실제 게임 장면인가?"}
-    E -->|"아니오"| F["장면 불일치 안내 후 종료"]
-    E -->|"예"| G["1차 · 유형별 5라운드"]
-    G --> H["에임봇 · 트리거"]
-    G --> I["월핵 · ESP · 레이더"]
-    G --> J["노리코일 · 래피드파이어"]
-    G --> K["스피드핵 · 스핀봇"]
-    G --> L["스크립트 · 매크로 · 루팅봇"]
-    H --> M["2차 · 교차 검증 4라운드"]
+    A["Choose a video file (mp4/webm)"] --> B["Load into a video element<br/>seek only, no playback"]
+    B --> C["captureFrames: 6 frames<br/>640x360 JPEG"]
+    C --> D["Classify the scene<br/>lobby / gameplay / cutscene"]
+    D --> E{"Real gameplay?"}
+    E -->|"no"| F["Explain the mismatch and stop"]
+    E -->|"yes"| G["Pass 1 · five per-type rounds"]
+    G --> H["Aimbot · triggerbot"]
+    G --> I["Wallhack · ESP · radar"]
+    G --> J["No-recoil · rapid fire"]
+    G --> K["Speedhack · spinbot"]
+    G --> L["Script · macro · looting bot"]
+    H --> M["Pass 2 · four cross-examination rounds"]
     I --> M
     J --> M
     K --> M
     L --> M
-    M --> N["오탐 제거"]
-    M --> O["정상 플레이어 패턴 비교"]
-    M --> P["핵 영상 패턴 대조"]
-    M --> Q["근거 없는 수치 삭제"]
-    N --> R["3차 · 최종 판정 1차"]
+    M --> N["Remove false positives"]
+    M --> O["Compare with normal player patterns"]
+    M --> P["Match against known cheat footage"]
+    M --> Q["Drop unsupported numbers"]
+    N --> R["Pass 3 · first verdict"]
     O --> R
     P --> R
     Q --> R
-    R --> S["최종 판정 2차<br/>일관성 이중 검증"]
-    S --> T["가중 앙상블<br/>1차×1 · 2차×2 · 최종1×4 · 최종2×5"]
-    T --> U["일관성 보정 규칙 적용"]
-    U --> V["리포트 렌더링<br/>판정 · 확률 · 유형별 % · 타임라인"]
+    R --> S["Second verdict<br/>double-check consistency"]
+    S --> T["Weighted ensemble<br/>P1×1 · P2×2 · F1×4 · F2×5"]
+    T --> U["Apply the consistency rules"]
+    U --> V["Render the report<br/>verdict · probability · per-type % · timeline"]
 ```
 
-### 13라운드가 필요한 이유
+### Why 13 rounds
 
-한 번의 판단은 흔들립니다. HackScan은 같은 영상에 대해 **서로 다른 역할의 심사관을 여러 번 세우고, 그 결과를 가중 평균**합니다.
+A single judgement wobbles. HackScan puts **several examiners with different roles** on the same clip and takes a weighted average of their results.
 
-| 단계 | 라운드 | 역할 |
+| Stage | Rounds | Role |
 |---|---|---|
-| 1차 | 5 | 유형 하나씩만 집중해서 본다 (에임봇만, 월핵만 …) |
-| 2차 | 4 | 1차 결과를 **반박**한다 (오탐 제거, 정상 패턴 비교, 핵 영상 대조, 근거 없는 수치 삭제) |
-| 3차 | 2 | 전체를 종합해 판정문을 쓰고, 두 번째 판정으로 일관성을 확인한다 |
+| First pass | 5 | Look at one type only (aimbot only, wallhack only, …) |
+| Second pass | 4 | **Argue against** the first pass (remove false positives, compare normal patterns, match cheat footage, drop unsupported numbers) |
+| Third pass | 2 | Write an overall verdict, then confirm consistency with a second verdict |
 
-앙상블 가중치는 `1차 ×1 · 2차 ×2 · 최종1 ×4 · 최종2 ×5`입니다. 최종 판정에 가까울수록 신뢰를 더 둡니다.
+The ensemble weights are `pass 1 ×1 · pass 2 ×2 · final 1 ×4 · final 2 ×5`. The closer a judgement is to the end, the more it is trusted.
 
-### 판정이 뒤집히지 않게 하는 보정 규칙
+### Rules that keep the verdict from flipping
 
-가중 평균 확률과 다수결 판정이 어긋나면, 아래 규칙이 결과를 다시 맞춥니다.
+When the weighted probability and the majority verdict disagree, these rules bring the result back in line.
 
-- 확률 75% 이상인데 판정이 `safe` → `warning`으로 올림
-- 확률 35% 미만인데 판정이 `danger` → `warning`으로 내림
-- 확률 20% 미만 → 무조건 `safe`
+- Probability 75% or more but verdict `safe` → raised to `warning`
+- Probability under 35% but verdict `danger` → lowered to `warning`
+- Probability under 20% → always `safe`
 
-의심 장면은 최종 판정 2회의 이벤트를 합쳐 **10초 이내 중복을 제거**하고, 확률이 높은 쪽을 남겨 최대 12개까지 보여줍니다.
+Suspicious moments from the two final verdicts are merged, **events within 10 seconds are deduplicated**, and up to 12 of the highest-probability ones are shown.
 
 ---
 
-## 🗂️ 구조
+## 🗂️ Structure
 
 ```text
 HackScan/
-├── index.html   # UI · 프레임 캡처 · 13라운드 프롬프트 · 앙상블 · 리포트 렌더링 (전체 로직)
+├── index.html   # UI · frame capture · 13-round prompts · ensemble · report rendering (all of it)
 └── README.md
 ```
 
 ---
 
-## 🚀 사용법
+## 🚀 Usage
 
-1. <https://bigad2007.github.io/HackScan/> 에 접속합니다. (설치 없음)
-2. 게임을 고르고 영상 파일을 끌어다 놓습니다.
-3. [Groq Console](https://console.groq.com/keys)에서 **무료 API 키**를 발급해 붙여넣습니다.
-4. 민감도 · 시점(POV) · 분석 깊이를 정하고 **분석 시작**을 누릅니다.
-5. 끝나면 판정 배지, 유형별 의심 확률, 타임라인 이벤트를 확인합니다. 이벤트를 누르면 영상이 그 지점으로 이동합니다.
+1. Open <https://bigad2007.github.io/HackScan/>. (Nothing to install.)
+2. Pick the game and drop in a video file.
+3. Issue a **free API key** at [Groq Console](https://console.groq.com/keys) and paste it.
+4. Choose sensitivity, point of view and analysis depth, then press **start analysis**.
+5. When it finishes, read the verdict badge, per-type suspicion probabilities and timeline events. Clicking an event seeks the video there.
 
-> 로컬에서 열어도 됩니다. 다만 `file://`로 열면 일부 브라우저에서 클립보드·영상 seek 동작이 제한될 수 있어, 간단한 정적 서버(`python3 -m http.server`)를 권장합니다.
-
----
-
-## ⚠️ 알아둘 점
-
-- 이 도구는 **LLM의 시각 판단**에 의존합니다. 최종 판정은 참고 자료이며, 제재의 근거로 삼을 수 없습니다.
-- 영상 6장만 샘플링하므로, 의심 장면이 그 6장 사이에 있으면 놓칠 수 있습니다.
-- 13라운드를 순차 호출하므로 분석에 수십 초가 걸리고, Groq 무료 티어의 분당 요청 제한에 걸리면 일부 라운드가 실패합니다. 이때는 실패한 라운드를 0%로 두고 나머지로 앙상블합니다.
-- API 키는 브라우저 밖으로 나가지 않습니다. 공용 PC에서는 사용 후 키를 지우세요.
+> It also opens locally. Through `file://` some browsers restrict clipboard and video seeking, so a simple static server (`python3 -m http.server`) is recommended.
 
 ---
 
-## 📄 라이선스 & 면책
+## ⚠️ Things to know
 
-- 저작권은 **비가드(Bigad)** 에게 있습니다.
-- 이 프로젝트는 **교육 및 연구 목적**입니다. 게임 이용약관과 각 플랫폼 정책을 준수하는 범위에서 사용하세요.
-- AI 판정 결과로 인한 오해·분쟁에 대해 제작자는 책임지지 않습니다.
+- The tool depends on **an LLM's visual judgement**. The verdict is reference material and cannot be grounds for a sanction.
+- Only six frames are sampled, so a suspicious moment between them can be missed.
+- It calls 13 rounds in sequence, so analysis takes tens of seconds, and Groq's free-tier per-minute limit can make some rounds fail. Failed rounds count as 0% and the rest are ensembled.
+- The API key never leaves the browser. On a shared PC, clear it after use.
+
+---
+
+## 📄 Licence & disclaimer
+
+- Copyright belongs to **비가드 (Bigad)**.
+- This project is for **educational and research purposes**. Use it within the game's terms of service and each platform's policy.
+- The author is not responsible for misunderstandings or disputes arising from AI verdicts.
 
 ---
 
 <div align="center">
 
-### 🔗 만든 사람
+### 🔗 Built by
 
 <a href="https://www.youtube.com/@Bigad2007"><img src="https://img.shields.io/badge/YouTube-FF0033?style=for-the-badge&logo=youtube&logoColor=FFFFFF" alt="YouTube" /></a>
 <a href="https://discord.gg/bE5fAxyNWj"><img src="https://img.shields.io/badge/Discord-5865F2?style=for-the-badge&logo=discord&logoColor=FFFFFF" alt="Discord" /></a>
